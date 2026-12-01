@@ -12,29 +12,24 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --paper: #F2F4F7;
+      --paper: #ECEAE4;
       --card: #FFFFFF;
-      --border: #DCE2E8;
-      --forest: #1E4235;
-      --terracotta: #A94429;
-      --ink: #1C2329;
-      --muted: #606B75;
+      --border: #CFC9BC;
+      --forest: #14171A;
+      --terracotta: #9E7B3B;
+      --ink: #111315;
+      --muted: #4A4E54;
     }
     body {
       font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: linear-gradient(180deg, #EAF0F6 0%, #F4F5F2 45%, #F5F3EE 100%);
+      background: linear-gradient(180deg, #E6E3DC 0%, #F1EFEA 100%);
       color: var(--ink);
     }
     .font-serif-tc { font-family: 'Noto Serif TC', Georgia, serif; }
     .hero-winter-top {
-      background: linear-gradient(135deg, #DDE6EE 0%, #E7ECE8 100%);
-      background-image: repeating-linear-gradient(
-        to bottom,
-        rgba(30, 66, 53, 0.04) 0px,
-        rgba(30, 66, 53, 0.04) 1px,
-        transparent 1px,
-        transparent 7px
-      );
+      background: linear-gradient(135deg, #16181C 0%, #24272E 100%);
+      color: #F8F6F0;
+      border-bottom: 1px solid #B6924E;
     }
     .drag-over {
       border-color: var(--terracotta) !important;
@@ -67,31 +62,31 @@
   <!-- Gentle Falling Snow Canvas -->
   <canvas id="snowCanvas"></canvas>
 
-  <!-- Top Journal Header -->
-  <header class="bg-white/85 backdrop-blur-md border-b border-[#DCE2E8] sticky top-0 z-30">
+  <!-- Top Boutique Header (Obsidian + Champagne Gold) -->
+  <header class="bg-[#14161A]/95 backdrop-blur-md border-b border-[#B6924E]/40 text-white sticky top-0 z-30">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-3 pb-0">
       <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5">
         <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-lg bg-[#1E4235] text-white flex items-center justify-center shadow-xs">
-            ❄️
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-[#C8A662] to-[#8F6F32] text-[#14161A] font-bold flex items-center justify-center shadow-sm">
+            ✦
           </div>
           <div>
-            <span class="font-serif-tc text-lg font-bold tracking-wide text-[#1C2329]">旅拾手帖</span>
-            <span class="hidden sm:inline-block ml-2 text-[11px] text-[#606B75]">冬日日本 12 日 · 2026.12.22 – 2027.01.02</span>
+            <span class="font-serif-tc text-lg font-bold tracking-wider text-[#F8F5EC]">旅拾手帖</span>
+            <span class="hidden sm:inline-block ml-2 text-[11px] text-[#C8A662] tracking-wide">WINTER JAPAN · 2026.12.22 – 2027.01.02</span>
           </div>
         </div>
 
         <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-          <button id="toggleSnowBtn" class="px-2.5 py-1.5 rounded-xl bg-[#EEF4F9] hover:bg-[#DCE8F2] border border-[#C7D7E6] text-xs font-semibold text-[#23486A] transition cursor-pointer">
+          <button id="toggleSnowBtn" class="px-2.5 py-1.5 rounded-xl bg-[#22262E] hover:bg-[#2E333E] border border-[#3E4451] text-xs font-semibold text-[#E2E8F0] transition cursor-pointer">
             ❄️ 飄雪：開
           </button>
-          <button id="toggleMusicBtn" class="px-2.5 py-1.5 rounded-xl bg-[#F4F1EA] hover:bg-[#E7E1D3] border border-[#D8D0BE] text-xs font-semibold text-[#1C2329] transition cursor-pointer">
+          <button id="toggleMusicBtn" class="px-2.5 py-1.5 rounded-xl bg-[#22262E] hover:bg-[#2E333E] border border-[#3E4451] text-xs font-semibold text-[#E8D5A7] transition cursor-pointer">
             🎵 背景音樂：關
           </button>
-          <button id="resetDemoBtn" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-[#DCE2E8] text-xs font-medium text-[#606B75] transition cursor-pointer">
+          <button id="resetDemoBtn" class="px-2.5 py-1.5 rounded-xl bg-transparent hover:bg-[#22262E] border border-[#3E4451] text-xs font-medium text-[#9CA3AF] hover:text-white transition cursor-pointer">
             重置
           </button>
-          <button id="shareJournalBtn" class="px-3 py-1.5 rounded-xl bg-[#1E4235] hover:bg-[#153026] text-white text-xs font-semibold shadow-2xs transition cursor-pointer">
+          <button id="shareJournalBtn" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-[#C8A662] to-[#A4813E] hover:opacity-95 text-[#14161A] text-xs font-bold shadow-sm transition cursor-pointer">
             匯出行程
           </button>
         </div>
@@ -99,28 +94,28 @@
 
       <!-- Navigation Tabs -->
       <nav id="mainNavTabs" class="flex items-center gap-6 text-xs font-semibold">
-        <button data-tab="inbox" class="tab-btn py-2.5 border-b-2 border-[#1E4235] text-[#1E4235] inline-flex items-center gap-1.5 cursor-pointer">
+        <button data-tab="inbox" class="tab-btn py-2.5 border-b-2 border-[#C8A662] text-[#F8F5EC] inline-flex items-center gap-1.5 cursor-pointer">
           <span>📥</span> 1. 靈感收集箱（看攻略）
         </button>
-        <button data-tab="itinerary" class="tab-btn py-2.5 border-b-2 border-transparent text-[#606B75] hover:text-[#1C2329] inline-flex items-center gap-1.5 cursor-pointer">
+        <button data-tab="itinerary" class="tab-btn py-2.5 border-b-2 border-transparent text-[#9CA3AF] hover:text-white inline-flex items-center gap-1.5 cursor-pointer">
           <span>🗓️</span> 2. 排行程（12 天時間軸）
         </button>
-        <button data-tab="igsetup" class="tab-btn py-2.5 border-b-2 border-transparent text-[#606B75] hover:text-[#1C2329] inline-flex items-center gap-1.5 cursor-pointer">
+        <button data-tab="igsetup" class="tab-btn py-2.5 border-b-2 border-transparent text-[#9CA3AF] hover:text-white inline-flex items-center gap-1.5 cursor-pointer">
           <span>✈️</span> 3. IG 小飛機收件
         </button>
       </nav>
     </div>
   </header>
 
-  <!-- Quick 3-Step Visual Guide Bar (一眼看懂怎麼操作) -->
-  <div class="bg-[#1E4235] text-white/95 text-[11px] sm:text-xs">
+  <!-- Quick 3-Step Visual Guide Bar -->
+  <div class="bg-[#1F2329] border-b border-[#2E333D] text-[#E5E7EB] text-[11px] sm:text-xs">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-center sm:justify-between gap-2">
-      <div class="flex items-center gap-4 flex-wrap">
-        <span><strong class="text-amber-300">Step 1</strong> 小飛機傳 Reels 或貼連結</span>
-        <span class="opacity-50">→</span>
-        <span><strong class="text-amber-300">Step 2</strong> AI 拆出含詳細攻略的景點小卡</span>
-        <span class="opacity-50">→</span>
-        <span><strong class="text-amber-300">Step 3</strong> 點「+ D1~D12」或拖曳，自動算好搭車時間</span>
+      <div class="flex items-center gap-3 sm:gap-4 flex-wrap">
+        <span><strong class="text-[#D4B475]">STEP 1</strong> 小飛機傳 Reels 或貼連結</span>
+        <span class="text-[#6B7280]">→</span>
+        <span><strong class="text-[#D4B475]">STEP 2</strong> AI 拆出含地址與攻略的景點小卡</span>
+        <span class="text-[#6B7280]">→</span>
+        <span><strong class="text-[#D4B475]">STEP 3</strong> 點「+ D1~D12」或拖曳，自動排好時間與車程</span>
       </div>
     </div>
   </div>
@@ -134,18 +129,18 @@
       <!-- Editorial Winter Hero Card -->
       <div class="rounded-2xl overflow-hidden border border-[#DCE2E8] bg-white shadow-sm">
         <div class="hero-winter-top px-6 pt-5 pb-4">
-          <div class="flex items-center gap-2 text-[11px] font-semibold tracking-[0.18em] text-[#536471] uppercase mb-1.5">
-            <span class="w-5 h-[2px] bg-[#A94429]"></span>
-            WINTER JAPAN JOURNAL · 12 DAYS
+          <div class="flex items-center gap-2 text-[11px] font-semibold tracking-[0.2em] text-[#C8A662] uppercase mb-1.5">
+            <span class="w-5 h-[2px] bg-[#C8A662]"></span>
+            WINTER JAPAN BESPOKE JOURNAL · 12 DAYS
           </div>
           <div class="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h1 class="font-serif-tc text-2xl sm:text-3xl font-bold text-[#1C2329] tracking-tight">
-                冬日日本雪國手帖<span class="text-[#A94429]">。</span>
+              <h1 class="font-serif-tc text-2xl sm:text-3xl font-bold text-[#FAF8F2] tracking-tight">
+                冬日日本雪國手帖<span class="text-[#C8A662]">。</span>
               </h1>
-              <p class="text-xs text-[#536471] mt-1">2026.12.22 — 2027.01.02 · 東京 / 越後湯澤 / 札幌 / 函館 / 青森 · 綁定 <strong id="heroIgBadge" class="text-[#1E4235]">@2026_jp_</strong></p>
+              <p class="text-xs text-[#CBD5E1] mt-1">2026.12.22 — 2027.01.02 · 東京 / 越後湯澤 / 札幌 / 函館 / 青森 · 綁定 <strong id="heroIgBadge" class="text-[#E8D5A7]">@2026_jp_</strong></p>
             </div>
-            <button id="goToItineraryBtn" class="px-4 py-2 rounded-xl bg-[#1E4235] hover:bg-[#153026] text-white text-xs font-semibold transition cursor-pointer shadow-xs">
+            <button id="goToItineraryBtn" class="px-4 py-2 rounded-xl bg-gradient-to-r from-[#C8A662] to-[#A4813E] hover:opacity-95 text-[#14161A] text-xs font-bold transition cursor-pointer shadow-sm">
               前往排 12 天行程 →
             </button>
           </div>
@@ -167,7 +162,7 @@
 
         <div class="flex flex-col sm:flex-row gap-2">
           <input id="reelUrlInput" type="text" placeholder="貼上 IG Reel 連結，或直接輸入景點（例：淺草寺、札幌湯咖哩、函館山夜景）…" class="flex-1 rounded-xl border border-[#DCE2E8] bg-[#F8FAFC] px-3.5 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#1E4235]/30" />
-          <button id="collectAndAnalyzeBtn" class="px-5 py-2.5 rounded-xl bg-[#A94429] hover:bg-[#8E3720] text-white text-xs font-semibold shadow-xs transition shrink-0 cursor-pointer">
+          <button id="collectAndAnalyzeBtn" class="px-5 py-2.5 rounded-xl bg-[#9E7B3B] hover:bg-[#84652E] text-white text-xs font-semibold shadow-xs transition shrink-0 cursor-pointer">
             🔖 收藏並整理攻略
           </button>
         </div>
@@ -188,7 +183,7 @@
           <h2 class="font-serif-tc text-xl font-bold text-[#1C2329]">靈感收集箱（含 Reels 攻略細節）</h2>
           <div class="flex items-center gap-2">
             <input id="inboxSearchInput" type="text" placeholder="搜尋景點或城市…" class="w-36 sm:w-44 rounded-lg border border-[#DCE2E8] bg-white px-2.5 py-1.5 text-xs focus:outline-none" />
-            <button id="autoSchedulePoolBtn" class="px-3 py-1.5 rounded-lg bg-[#1E4235] hover:bg-[#153026] text-white text-xs font-semibold transition cursor-pointer">
+            <button id="autoSchedulePoolBtn" class="px-3 py-1.5 rounded-lg bg-[#16181C] hover:bg-[#272B33] text-white text-xs font-semibold transition cursor-pointer">
               ✨ 一鍵排好所有小卡
             </button>
           </div>
@@ -273,7 +268,7 @@
       <div class="bg-white rounded-2xl border border-[#DCE2E8] p-5 shadow-2xs space-y-3">
         <h3 class="text-sm font-bold text-[#1C2329]">小飛機收件測試與重試保護</h3>
         <div class="text-xs font-semibold text-[#1E4235]">✓ 已啟用「忙碌時自動重試 20 次＋先存待辨認小卡」保護機制</div>
-        <button id="simulatePartnerDmBtn" class="px-4 py-2 rounded-xl bg-[#A94429] hover:bg-[#8E3720] text-white text-xs font-semibold transition cursor-pointer">
+        <button id="simulatePartnerDmBtn" class="px-4 py-2 rounded-xl bg-[#9E7B3B] hover:bg-[#84652E] text-white text-xs font-semibold transition cursor-pointer">
           ✈️ 模擬旅伴小飛機傳來一則北海道 Reel（含攻略）
         </button>
       </div>
@@ -311,9 +306,59 @@
       <div class="p-5 space-y-3">
         <textarea id="exportTextarea" rows="13" readonly class="w-full text-xs font-mono bg-[#F8FAFC] border border-[#DCE2E8] rounded-xl p-3 focus:outline-none"></textarea>
         <div class="flex justify-end">
-          <button id="copyExportBtn" class="px-4 py-2 rounded-xl bg-[#1E4235] hover:bg-[#153026] text-white text-xs font-semibold cursor-pointer">複製完整行程</button>
+          <button id="copyExportBtn" class="px-4 py-2 rounded-xl bg-[#16181C] hover:bg-[#272B33] text-white text-xs font-semibold cursor-pointer">複製完整行程</button>
         </div>
       </div>
+    </div>
+  </div>
+
+    <!-- Manual Insert Slot Modal -->
+  <div id="manualSlotModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#14161A]/65 p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-xl border border-[#CFC9BC] overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-[#E5E0D5] flex items-center justify-between bg-[#16181C] text-white">
+        <h3 class="text-sm font-bold text-[#F8F5EC]">＋ 手動穿插指定時段景點 / 活動</h3>
+        <button id="closeManualSlotModalBtn" class="text-[#9CA3AF] hover:text-white text-lg leading-none cursor-pointer">&times;</button>
+      </div>
+      <form id="manualSlotForm" class="p-5 space-y-3 text-xs">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-[#111315] mb-1">安排在哪一天</label>
+            <select id="manualSlotDay" class="w-full rounded-xl border border-[#CFC9BC] bg-[#FAF9F6] px-3 py-2"></select>
+          </div>
+          <div>
+            <label class="block font-bold text-[#111315] mb-1">指定開始時間</label>
+            <input id="manualSlotTime" type="time" value="12:30" class="w-full rounded-xl border border-[#CFC9BC] bg-[#FAF9F6] px-3 py-2" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-[#111315] mb-1">要做什麼事 / 景點名稱 *</label>
+          <div class="flex gap-2">
+            <input id="manualSlotTitle" required type="text" placeholder="例如：築地市場、東京車站、金森紅磚倉庫" class="flex-1 rounded-xl border border-[#CFC9BC] bg-[#FAF9F6] px-3 py-2" />
+            <button type="button" id="geocodeSlotBtn" class="px-3 py-2 rounded-xl bg-[#16181C] hover:bg-[#272B33] text-[#E8D5A7] font-semibold shrink-0 cursor-pointer">🔍 定位座標</button>
+          </div>
+          <div id="geocodeStatusText" class="mt-1 text-[11px] text-[#4A4E54]">輸入地點後可按「定位座標」，送出時也會自動抓取地圖位置</div>
+          <input id="manualSlotLat" type="hidden" value="" />
+          <input id="manualSlotLng" type="hidden" value="" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-[#111315] mb-1">停留時間（小時）</label>
+            <input id="manualSlotDuration" type="number" step="0.5" min="0.5" max="8" value="1.0" class="w-full rounded-xl border border-[#CFC9BC] bg-[#FAF9F6] px-3 py-2" />
+          </div>
+          <div>
+            <label class="block font-bold text-[#111315] mb-1">區域（選填）</label>
+            <input id="manualSlotArea" type="text" placeholder="例如：東京車站" class="w-full rounded-xl border border-[#CFC9BC] bg-[#FAF9F6] px-3 py-2" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-[#111315] mb-1">地址或備註（選填）</label>
+          <input id="manualSlotNote" type="text" placeholder="例如：JR 東京站八重洲口集合" class="w-full rounded-xl border border-[#CFC9BC] bg-[#FAF9F6] px-3 py-2" />
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" id="cancelManualSlotBtn" class="px-3.5 py-2 rounded-xl border border-[#CFC9BC] text-[#4A4E54] cursor-pointer">取消</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-gradient-to-r from-[#C8A662] to-[#A4813E] text-[#14161A] font-bold cursor-pointer">插入這個時段</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -418,7 +463,7 @@
 
       // ==================== 3. 12-DAY JAPAN DATA & RICH REELS GUIDES ====================
       function createDefault12Days() {
-        return [
+        const raw = [
           { id: 'day_1', city: '東京', label: '東京・大宮', lat: 35.6812, lng: 139.7671, spots: [] },
           { id: 'day_2', city: '東京', label: '東京・大宮', lat: 35.6812, lng: 139.7671, spots: [] },
           { id: 'day_3', city: '越後湯澤', label: '越後湯澤', lat: 36.9358, lng: 138.8094, spots: [] },
@@ -432,6 +477,7 @@
           { id: 'day_11', city: '東京', label: '東京', lat: 35.6812, lng: 139.7671, spots: [] },
           { id: 'day_12', city: '東京', label: '東京', lat: 35.6812, lng: 139.7671, spots: [] }
         ];
+        return raw.map(d => ({ ...d, startTime: '09:30', endTime: '21:00' }));
       }
 
       function createDefaultState() {
@@ -657,6 +703,12 @@
         const m = totalMins % 60;
         return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
       }
+      function hhmmToMins(str, fallbackMins) {
+        if (!str || !str.includes(':')) return fallbackMins;
+        const [h, m] = str.split(':').map(Number);
+        if (Number.isNaN(h) || Number.isNaN(m)) return fallbackMins;
+        return h * 60 + m;
+      }
 
       function estimateTransit(spotA, spotB) {
         if (typeof spotA.lat !== 'number' || typeof spotB.lat !== 'number') {
@@ -672,19 +724,25 @@
       }
 
       function computeDaySchedule(day) {
-        let cursorMins = 9 * 60 + 30;
+        let cursorMins = hhmmToMins(day.startTime, 9 * 60 + 30);
         return day.spots.map((spot, idx) => {
           let transitFromPrev = null;
           if (idx > 0) {
             transitFromPrev = estimateTransit(day.spots[idx - 1], spot);
             cursorMins += transitFromPrev.mins;
-          } else if (spot.bestTime === '傍晚') {
+          } else if (!spot.customStartTime && spot.bestTime === '傍晚') {
             cursorMins = Math.max(cursorMins, 16 * 60);
-          } else if (spot.bestTime === '晚上') {
+          } else if (!spot.customStartTime && spot.bestTime === '晚上') {
             cursorMins = Math.max(cursorMins, 18 * 60);
           }
-          if (spot.bestTime === '傍晚' && cursorMins < 15 * 60 + 30) cursorMins = 15 * 60 + 30;
-          else if (spot.bestTime === '晚上' && cursorMins < 17 * 60 + 30) cursorMins = 17 * 60 + 30;
+
+          if (spot.customStartTime) {
+            const fixedMins = hhmmToMins(spot.customStartTime, cursorMins);
+            cursorMins = Math.max(cursorMins, fixedMins);
+          } else {
+            if (spot.bestTime === '傍晚' && cursorMins < 15 * 60 + 30) cursorMins = 15 * 60 + 30;
+            else if (spot.bestTime === '晚上' && cursorMins < 17 * 60 + 30) cursorMins = 17 * 60 + 30;
+          }
 
           const durationMins = Math.round((Number(spot.duration) || 1.5) * 60);
           const startStr = minsToHHMM(cursorMins);
@@ -730,19 +788,65 @@
           let score = 40;
           const reasons = [];
           const cityMatch = day.city === spotCity || (day.label && day.label.includes(spotCity));
-          if (cityMatch) { score += 70; reasons.push(`當日在「${day.label}」，與景點城市（${spotCity}）吻合`); }
-          else { score -= 80; reasons.push(`當日在「${day.label}」，與景點城市（${spotCity}）不同`); }
+          if (cityMatch) {
+            score += 70;
+          } else {
+            score -= 100;
+          }
+
           const sameArea = day.spots.filter(s => s.area === spot.area);
-          if (sameArea.length > 0) { score += 25; reasons.push(`同天已有「${sameArea[0].title}」可順遊`); }
+          if (sameArea.length > 0) {
+            score += 30;
+            reasons.push(`與這天已排的「${sameArea[0].title}」都在 ${spot.area}，動線最順、完全不用繞路。`);
+          }
+
+          if (typeof spot.lat === 'number' && day.spots.length > 0) {
+            const nearest = day.spots
+              .filter(s => typeof s.lat === 'number')
+              .map(s => ({ title: s.title, km: haversineKm(spot.lat, spot.lng, s.lat, s.lng) }))
+              .sort((a, b) => a.km - b.km)[0];
+            if (nearest) {
+              if (nearest.km <= 3.0) {
+                score += 20;
+                const estMins = Math.max(10, Math.ceil((10 + nearest.km * 3.5) / 5) * 5);
+                reasons.push(`距離「${nearest.title}」只有 ${nearest.km.toFixed(1)} 公里，搭車過去約 ${estMins} 分鐘。`);
+              } else {
+                reasons.push(`距離當日「${nearest.title}」約 ${nearest.km.toFixed(1)} 公里，建議預留半小時交通。`);
+              }
+            }
+          }
+
           const schedule = computeDaySchedule(day);
           const lastEndMins = schedule.length > 0 ? schedule[schedule.length - 1].endMins : 9 * 60 + 30;
           const hrs = day.spots.reduce((sum, s) => sum + Number(s.duration || 1.5), 0);
-          if (hrs + Number(spot.duration || 1.5) <= 6.5 && lastEndMins < 20 * 60) {
-            score += 12; reasons.push(`目前排至 ${minsToHHMM(lastEndMins)}，時間充裕`);
-          } else if (hrs > 0) {
-            score -= 20; reasons.push(`當日已排至 ${minsToHHMM(lastEndMins)}，偏緊湊`);
+
+          if (day.spots.length === 0) {
+            score += 15;
+            reasons.push(`這天目前全天空白，非常適合作為「${spot.area}」一日散步的主打第一站（建議 ${spot.bestTime} 前往）。`);
+          } else if (hrs + Number(spot.duration || 1.5) <= 6.5 && lastEndMins < 20 * 60) {
+            score += 12;
+            reasons.push(`目前這天排到 ${minsToHHMM(lastEndMins)}，加上移動時間後節奏依然很輕鬆。`);
+          } else {
+            score -= 22;
+            reasons.push(`這天已經排到 ${minsToHHMM(lastEndMins)}（共 ${hrs} 小時），再塞會太趕，建議改排別天。`);
           }
-          return { dayIndex: idx, dayId: day.id, dateLabel: formatDayDate(state.startDate, idx), dayLabel: day.label, score, reasons };
+
+          if (cityMatch && idx === 0) reasons.push('提醒：第一天剛抵達日本，可留意飯店寄放行李時間。');
+          if (cityMatch && idx >= 8 && idx <= 10) reasons.push('回程東京的這幾天適合慢慢逛街、補齊前面沒去到的口袋名單。');
+          if (cityMatch && idx === 11) reasons.push('最後一天要留意搭車去機場的時間，建議排輕鬆一點的上午行程。');
+
+          return {
+            dayIndex: idx,
+            dayId: day.id,
+            city: day.city,
+            cityMatch,
+            dateLabel: formatDayDate(state.startDate, idx),
+            dayLabel: day.label,
+            spotCount: day.spots.length,
+            totalHrs: hrs,
+            score,
+            reasons
+          };
         }).sort((a, b) => b.score - a.score);
       }
 
@@ -764,8 +868,8 @@
         document.querySelectorAll('.tab-btn').forEach(btn => {
           const active = btn.dataset.tab === tabName;
           btn.className = active
-            ? 'tab-btn py-2.5 border-b-2 border-[#1E4235] text-[#1E4235] inline-flex items-center gap-1.5 cursor-pointer'
-            : 'tab-btn py-2.5 border-b-2 border-transparent text-[#606B75] hover:text-[#1C2329] inline-flex items-center gap-1.5 cursor-pointer';
+            ? 'tab-btn py-2.5 border-b-2 border-[#C8A662] text-[#F8F5EC] inline-flex items-center gap-1.5 cursor-pointer'
+            : 'tab-btn py-2.5 border-b-2 border-transparent text-[#9CA3AF] hover:text-white inline-flex items-center gap-1.5 cursor-pointer';
         });
         if (tabName === 'itinerary') {
           setTimeout(() => { if (map) map.invalidateSize(); renderMap(); }, 80);
@@ -1013,7 +1117,7 @@
                 <p class="text-xs text-[#536471]">點擊「現在分析攻略」讓 AI 從這支影片萃取出景點與攻略小卡。</p>
               </div>
               <div class="pt-2 border-t border-[#EEF2F6] flex items-center justify-between">
-                <button data-analyze-pending="${item.id}" class="px-3.5 py-1.5 rounded-xl bg-[#1E4235] hover:bg-[#153026] text-white text-xs font-semibold cursor-pointer">🎞️ 現在分析攻略</button>
+                <button data-analyze-pending="${item.id}" class="px-3.5 py-1.5 rounded-xl bg-[#16181C] hover:bg-[#272B33] text-white text-xs font-semibold cursor-pointer">🎞️ 現在分析攻略</button>
               </div>
             `;
           } else {
@@ -1128,15 +1232,36 @@
         const totalHrs = day.spots.reduce((s, x) => s + Number(x.duration || 1.5), 0);
 
         const dayCard = document.getElementById('selectedDayCard');
+        const dayStartVal = day.startTime || '09:30';
+        const dayEndVal = day.endTime || '21:00';
+        const dayEndLimitMins = hhmmToMins(dayEndVal, 21 * 60);
+        const lastEndMins = scheduled.length > 0 ? scheduled[scheduled.length - 1].endMins : hhmmToMins(dayStartVal, 9 * 60 + 30);
+        const isOvertime = scheduled.length > 0 && lastEndMins > dayEndLimitMins;
+
         dayCard.innerHTML = `
-          <div class="px-4 py-3.5 border-b border-[#EEF2F6] bg-[#F8FAFC] flex items-center justify-between gap-2">
-            <div>
-              <span class="text-[11px] font-bold uppercase tracking-wider" style="color:${color};">Day ${dayIdx + 1} · ${formatDayDate(state.startDate, dayIdx)}</span>
-              <h4 class="text-base font-bold text-[#1C2329]">${day.label}</h4>
+          <div class="px-4 py-3.5 border-b border-[#DCE2E8] bg-[#16181C] text-white space-y-2.5">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-[#C8A662]">Day ${dayIdx + 1} · ${formatDayDate(state.startDate, dayIdx)}</span>
+                <h4 class="text-base font-bold text-[#FAF8F2]">${day.label}</h4>
+              </div>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <button id="openManualSlotBtn" class="px-2.5 py-1 rounded-lg bg-gradient-to-r from-[#C8A662] to-[#A4813E] text-[#14161A] text-xs font-bold cursor-pointer">＋ 穿插時段</button>
+                ${day.spots.length >= 2 ? `<button data-optimize-day="${day.id}" class="px-2.5 py-1 rounded-lg bg-[#252932] border border-[#3E4451] text-xs font-semibold text-[#E2E8F0] hover:bg-[#323743] cursor-pointer">🔄 順路</button>` : ''}
+                <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-[#252932] text-[#E8D5A7]">${totalHrs}h</span>
+              </div>
             </div>
-            <div class="flex items-center gap-2">
-              ${day.spots.length >= 2 ? `<button data-optimize-day="${day.id}" class="px-2.5 py-1 rounded-lg bg-white border border-[#DCE2E8] text-xs font-semibold text-[#1E4235] hover:bg-[#EEF4F0] cursor-pointer">🔄 順路重排</button>` : ''}
-              <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-[#EEF4F0] text-[#1E4235]">${totalHrs}h</span>
+            <div class="flex items-center gap-3 flex-wrap text-xs bg-[#22262E] rounded-xl px-3 py-2 border border-[#323743]">
+              <label class="flex items-center gap-1.5 text-[#CBD5E1]">
+                <span>出發</span>
+                <input type="time" data-day-start="${day.id}" value="${dayStartVal}" class="bg-[#14161A] text-white border border-[#3E4451] rounded-lg px-2 py-0.5 text-xs font-mono" />
+              </label>
+              <span class="text-[#6B7280]">→</span>
+              <label class="flex items-center gap-1.5 text-[#CBD5E1]">
+                <span>結束</span>
+                <input type="time" data-day-end="${day.id}" value="${dayEndVal}" class="bg-[#14161A] text-white border border-[#3E4451] rounded-lg px-2 py-0.5 text-xs font-mono" />
+              </label>
+              ${isOvertime ? `<span class="ml-auto text-[11px] font-semibold text-amber-300">⚠️ 已排至 ${minsToHHMM(lastEndMins)}（超過結束時間）</span>` : ''}
             </div>
           </div>
           <div id="selectedDayDropBody" class="p-4 space-y-2.5 min-h-[300px]"></div>
@@ -1221,27 +1346,54 @@
       function openRecommendModal(spotId) {
         const spot = state.items.find(i => i.id === spotId);
         if (!spot) return;
-        const recs = evaluateDayRecommendations(spot).slice(0, 5);
+        const spotCity = inferSpotCity(spot);
+        const allRecs = evaluateDayRecommendations(spot);
+        const matchingRecs = allRecs.filter(r => r.cityMatch);
+        const displayRecs = matchingRecs.length > 0 ? matchingRecs : allRecs;
+        const otherRecs = matchingRecs.length > 0 ? allRecs.filter(r => !r.cityMatch) : [];
+
         const modal = document.getElementById('recommendModal');
         document.getElementById('recommendModalBody').innerHTML = `
-          <div class="rounded-xl bg-[#F8FAFC] border border-[#DCE2E8] p-3">
-            <div class="text-[11px] text-[#606B75]">待安排景點（城市：${inferSpotCity(spot)}）</div>
-            <div class="text-sm font-bold text-[#1C2329] mt-0.5">${spot.title}</div>
+          <div class="rounded-xl bg-[#F4F7F5] border border-[#DDE7E0] p-3.5 space-y-1">
+            <div class="text-xs font-semibold text-[#1E4235]">🧭 私人導遊規劃建議 · ${spotCity}</div>
+            <div class="text-base font-bold text-[#1C2329]">${spot.title}</div>
+            <div class="text-xs text-[#475569]">📍 ${spot.area} · 建議 ${spot.bestTime}前往（約 ${spot.duration} 小時）</div>
           </div>
-          <div class="space-y-2">
-            ${recs.map((r, i) => `
-              <div class="rounded-xl border p-3 ${i === 0 ? 'border-[#1E4235] bg-[#EEF4F0]/60' : 'border-[#DCE2E8] bg-white'}">
+
+          <div class="text-xs font-bold text-[#1C2329]">
+            ${matchingRecs.length > 0 ? `你在「${spotCity}」共有 ${matchingRecs.length} 天可安排（已依順路與體力排序）：` : '找不到同城市日期，以下顯示全部 12 天：'}
+          </div>
+
+          <div class="space-y-2.5">
+            ${displayRecs.map((r, i) => `
+              <div class="rounded-xl border p-3.5 ${i === 0 ? 'border-[#1E4235] bg-[#EEF4F0]/70 shadow-2xs' : 'border-[#DCE2E8] bg-white'}">
                 <div class="flex items-center justify-between gap-2">
-                  <div class="flex items-center gap-2">
-                    ${i === 0 ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#1E4235] text-white">最佳推薦</span>' : `<span class="text-xs font-semibold text-[#606B75]">#${i + 1}</span>`}
-                    <span class="text-xs font-bold text-[#1C2329]">Day ${r.dayIndex + 1} (${r.dateLabel}) · ${r.dayLabel}</span>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    ${i === 0 ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#1E4235] text-white">導遊首選</span>' : `<span class="text-xs font-bold text-[#606B75]">順位 ${i + 1}</span>`}
+                    <span class="text-sm font-bold text-[#1C2329]">Day ${r.dayIndex + 1}（${r.dateLabel}）· ${r.dayLabel}</span>
                   </div>
-                  <button data-apply-rec="${spot.id}:${r.dayId}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer ${i === 0 ? 'bg-[#A94429] text-white' : 'bg-slate-100 text-[#1C2329]'}">安插這天</button>
+                  <button data-apply-rec="${spot.id}:${r.dayId}" class="px-3 py-1.5 rounded-lg text-xs font-semibold shrink-0 cursor-pointer ${i === 0 ? 'bg-[#9E7B3B] hover:bg-[#84652E] text-white' : 'bg-slate-100 hover:bg-slate-200 text-[#1C2329]'}">排進這天</button>
                 </div>
-                <ul class="mt-1.5 space-y-0.5 text-[11px] text-[#536471] list-disc list-inside">${r.reasons.map(x => `<li>${x}</li>`).join('')}</ul>
+                <ul class="mt-2 space-y-1 text-xs text-[#334155] list-disc list-inside leading-relaxed">
+                  ${r.reasons.map(x => `<li>${x}</li>`).join('')}
+                </ul>
               </div>
             `).join('')}
           </div>
+
+          ${otherRecs.length > 0 ? `
+            <details class="pt-2 border-t border-[#EEF2F6]">
+              <summary class="text-xs font-semibold text-[#606B75] cursor-pointer hover:text-[#1C2329]">查看其他城市的日期（Day 1–12 全部手動選擇）</summary>
+              <div class="mt-2 grid grid-cols-2 gap-2">
+                ${otherRecs.map(r => `
+                  <button data-apply-rec="${spot.id}:${r.dayId}" class="text-left px-2.5 py-2 rounded-lg border border-[#DCE2E8] hover:border-[#1E4235] text-xs cursor-pointer">
+                    <div class="font-bold text-[#1C2329]">Day ${r.dayIndex + 1} · ${r.dateLabel}</div>
+                    <div class="text-[11px] text-[#606B75]">${r.dayLabel}</div>
+                  </button>
+                `).join('')}
+              </div>
+            </details>
+          ` : ''}
         `;
         modal.classList.remove('hidden'); modal.classList.add('flex');
       }
@@ -1339,6 +1491,128 @@
         });
         saveState(); renderAll();
         showToast('✈️ 已先存成「待辨認的 Reel」，可於靈感收集箱點「現在分析攻略」！');
+      });
+
+      // Day Start/End Time Inputs
+      document.addEventListener('change', (e) => {
+        const startInp = e.target.closest('[data-day-start]');
+        if (startInp) {
+          const d = state.days.find(x => x.id === startInp.dataset.dayStart);
+          if (d) { d.startTime = startInp.value || '09:30'; saveState(); renderAll(); showToast(`已更新 Day ${state.days.indexOf(d) + 1} 出發時間為 ${d.startTime}`); }
+          return;
+        }
+        const endInp = e.target.closest('[data-day-end]');
+        if (endInp) {
+          const d = state.days.find(x => x.id === endInp.dataset.dayEnd);
+          if (d) { d.endTime = endInp.value || '21:00'; saveState(); renderAll(); showToast(`已更新 Day ${state.days.indexOf(d) + 1} 結束時間為 ${d.endTime}`); }
+        }
+      });
+
+      // Manual Insert Time-Slot Modal
+      const manualSlotModal = document.getElementById('manualSlotModal');
+      document.addEventListener('click', (e) => {
+        if (e.target.closest('#openManualSlotBtn')) {
+          const sel = document.getElementById('manualSlotDay');
+          sel.innerHTML = state.days.map((d, i) => `<option value="${d.id}" ${d.id === state.selectedDayId ? 'selected' : ''}>Day ${i + 1} (${formatDayDate(state.startDate, i)}) · ${d.label}</option>`).join('');
+          manualSlotModal.classList.remove('hidden');
+          manualSlotModal.classList.add('flex');
+        }
+      });
+      const closeManualSlot = () => {
+        manualSlotModal.classList.add('hidden'); manualSlotModal.classList.remove('flex');
+        document.getElementById('manualSlotLat').value = '';
+        document.getElementById('manualSlotLng').value = '';
+        document.getElementById('geocodeStatusText').textContent = '輸入地點後可按「定位座標」，送出時也會自動抓取地圖位置';
+      };
+      document.getElementById('closeManualSlotModalBtn').addEventListener('click', closeManualSlot);
+      document.getElementById('cancelManualSlotBtn').addEventListener('click', closeManualSlot);
+      async function geocodePlace(query, fallbackCity) {
+        const cleanQ = (query || '').replace(/[（(].*?[）)]/g, '').trim();
+        if (!cleanQ) return null;
+        try {
+          const url = 'https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=zh-TW,ja,en&q=' + encodeURIComponent(cleanQ + ' ' + (fallbackCity || 'Japan'));
+          const res = await fetch(url);
+          if (res.ok) {
+            const arr = await res.json();
+            if (Array.isArray(arr) && arr.length > 0) {
+              return {
+                lat: parseFloat(arr[0].lat),
+                lng: parseFloat(arr[0].lon),
+                displayName: arr[0].display_name || cleanQ
+              };
+            }
+          }
+        } catch (err) {}
+        return null;
+      }
+
+      document.getElementById('geocodeSlotBtn').addEventListener('click', async () => {
+        const title = document.getElementById('manualSlotTitle').value.trim();
+        const area = document.getElementById('manualSlotArea').value.trim();
+        const dayId = document.getElementById('manualSlotDay').value;
+        const day = state.days.find(d => d.id === dayId);
+        const statusEl = document.getElementById('geocodeStatusText');
+        if (!title && !area) { showToast('請先輸入景點或地點名稱'); return; }
+        statusEl.textContent = '⏳ 正在搜尋真實地圖座標...';
+        const geo = await geocodePlace(area || title, day ? day.city : 'Japan');
+        if (geo) {
+          document.getElementById('manualSlotLat').value = geo.lat;
+          document.getElementById('manualSlotLng').value = geo.lng;
+          statusEl.innerHTML = `<span class="text-[#1E4235] font-semibold">✓ 已定位：${geo.lat.toFixed(4)}, ${geo.lng.toFixed(4)}</span>`;
+        } else {
+          statusEl.textContent = '找不到精確座標，將使用該城市中心座標（可改輸入更明確的地標名稱再試）';
+        }
+      });
+
+      document.getElementById('manualSlotForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const dayId = document.getElementById('manualSlotDay').value;
+        const customTime = document.getElementById('manualSlotTime').value;
+        const title = document.getElementById('manualSlotTitle').value.trim();
+        const duration = parseFloat(document.getElementById('manualSlotDuration').value) || 1.0;
+        const area = document.getElementById('manualSlotArea').value.trim();
+        const note = document.getElementById('manualSlotNote').value.trim();
+        const day = state.days.find(d => d.id === dayId);
+        if (!day || !title) return;
+
+        let lat = parseFloat(document.getElementById('manualSlotLat').value);
+        let lng = parseFloat(document.getElementById('manualSlotLng').value);
+        if (Number.isNaN(lat) || Number.isNaN(lng)) {
+          const geo = await geocodePlace(area || title, day.city);
+          if (geo) { lat = geo.lat; lng = geo.lng; }
+          else { lat = day.lat; lng = day.lng; }
+        }
+
+        const newSpot = {
+          id: uid('slot'),
+          status: 'scheduled',
+          title: customTime ? `${title}（指定 ${customTime}）` : title,
+          source: '手動穿插時段',
+          city: day.city,
+          area: area || day.label,
+          category: '必訪景點',
+          duration,
+          bestTime: hhmmToMins(customTime, 720) < 720 ? '上午' : hhmmToMins(customTime, 720) < 960 ? '下午' : hhmmToMins(customTime, 720) < 1080 ? '傍晚' : '晚上',
+          customStartTime: customTime || null,
+          note,
+          lat,
+          lng
+        };
+        day.spots.push(newSpot);
+        // Sort spots chronologically by effective time so manual slot lands in the right position
+        const targetMins = hhmmToMins(customTime, 720);
+        const currentSch = computeDaySchedule({ ...day, spots: day.spots.slice(0, -1) });
+        let insertAt = currentSch.findIndex(entry => hhmmToMins(entry.startStr, 0) > targetMins);
+        if (insertAt !== -1) {
+          day.spots.pop();
+          day.spots.splice(insertAt, 0, newSpot);
+        }
+        state.selectedDayId = day.id;
+        saveState();
+        renderAll();
+        e.target.reset();
+        closeManualSlot();
+        showToast(`已將「${title}」穿插進 ${customTime || '當日行程'}！`);
       });
 
       document.getElementById('closeRecommendModalBtn').addEventListener('click', () => {
