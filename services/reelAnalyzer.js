@@ -31,6 +31,7 @@ async function analyzeReelToSpots({ url, title = '', senderId = '' }, maxRetries
 - name: string (景點名稱，繁體中文)
 - city: string (所屬城市，例如 "東京"、"越後湯澤"、"札幌"、"函館"、"青森")
 - area: string (所屬生活圈/區域，例如 "東京・淺草"、"澀谷・原宿"、"札幌"、"函館")
+- address: string (詳細地址，例如 "東京都台東区浅草2-3-1")
 - category: "必訪景點" | "美食咖啡" | "購物逛街" | "夜景體驗"
 - duration: number (建議停留小時數，例如 1.5)
 - bestTime: "上午" | "下午" | "傍晚" | "晚上"
