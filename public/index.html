@@ -459,6 +459,7 @@
               extractedSpots: [
                 {
                   name: '淺草寺 & 仲見世通',
+                  address: '東京都台東區淺草 2-3-1',
                   city: '東京',
                   area: '東京・淺草',
                   category: '必訪景點',
@@ -477,6 +478,7 @@
                 },
                 {
                   name: '東京晴空塔 & 十間橋倒影',
+                  address: '東京都墨田區押上 1-1-2',
                   city: '東京',
                   area: '東京・淺草',
                   category: '必訪景點',
@@ -499,6 +501,7 @@
               id: 'item_want_1',
               status: 'want',
               title: '明治神宮冬日森林參道',
+              address: '東京都澀谷區代代木神園町 1-1',
               source: 'Instagram Reel · @kenji_eats',
               city: '東京',
               area: '澀谷・原宿',
@@ -520,6 +523,7 @@
               id: 'item_want_2',
               status: 'want',
               title: 'SHIBUYA SKY 黃昏展望台',
+              address: '東京都澀谷區澀谷 2-24-12（Scramble Square 頂樓）',
               source: 'Instagram Reel · @kenji_eats',
               city: '東京',
               area: '澀谷・原宿',
@@ -541,6 +545,7 @@
               id: 'item_want_3',
               status: 'want',
               title: '函館山百萬夜景纜車',
+              address: '北海道函館市元町 19-7',
               source: 'Instagram Reel · @yuna.vlog',
               city: '函館',
               area: '函館',
@@ -562,6 +567,7 @@
               id: 'item_want_4',
               status: 'want',
               title: '札幌 GARAKU 湯咖哩',
+              address: '北海道札幌市中央區南 2 條西 2 丁目 6-1',
               source: 'Instagram Reel · @yuna.vlog',
               city: '札幌',
               area: '札幌',
@@ -808,15 +814,39 @@
         showToast('已刪除景點小卡');
       }
 
-      function analyzePendingReel(itemId) {
+      async function analyzePendingReel(itemId) {
         const idx = state.items.findIndex(i => i.id === itemId);
         if (idx === -1) return;
         const item = state.items[idx];
-        const spots = item.extractedSpots && item.extractedSpots.length > 0
-          ? item.extractedSpots
-          : [
-              { name: '銀座伊東屋文具旗艦店', city: '東京', area: '銀座・築地', category: '購物逛街', duration: 1.5, bestTime: '下午', openHours: '10:00–20:00', transitTip: '地鐵「銀座站」A13 出口步行 2 分鐘', tips: ['12 樓可現點現寫明信片直接寄出', '推薦逛 B1 鋼筆區與 2 樓紙製品'], lat: 35.6730, lng: 139.7672, note: '文具控必逛旗艦店' }
-            ];
+
+        // If hosted on server and no pre-extracted demo spots, call real Gemini backend!
+        if ((!item.extractedSpots || item.extractedSpots.length === 0) && window.location.protocol.startsWith('http')) {
+          showToast('🤖 正在呼叫 Gemini AI 分析這支 Reel 的景點與攻略...');
+          try {
+            const res = await fetch('/api/spots/analyze-pending/' + encodeURIComponent(itemId), { method: 'POST' });
+            const data = await res.json();
+            if (!res.ok) {
+              showToast('AI 目前較忙碌（' + (data.error || res.status) + '），請稍後再點一次「現在分析」');
+              return;
+            }
+            if (Array.isArray(data.spots) && data.spots.length > 0) {
+              state.items.splice(idx, 1);
+              state.items.unshift(...data.spots);
+              saveState(); renderAll();
+              showToast(`已拆解出 ${data.spots.length} 張含攻略的景點小卡！`);
+              return;
+            }
+          } catch (err) {
+            showToast('連線後端分析失敗，請稍後再試');
+            return;
+          }
+        }
+
+        const spots = item.extractedSpots || [];
+        if (spots.length === 0) {
+          showToast('這則 Reel 尚未解析出景點，請確認後端 Gemini API 連線');
+          return;
+        }
         state.items.splice(idx, 1);
         const newCards = spots.map(sp => ({
           id: uid('spot'), status: 'want', title: sp.name, source: item.source || 'Instagram Reel 分析',
@@ -980,7 +1010,7 @@
                   <button data-delete-spot="${item.id}" class="text-[#9AA3AC] hover:text-[#A94429] text-base leading-none px-1 cursor-pointer" title="刪除小卡">&times;</button>
                 </div>
                 <h4 class="text-sm font-bold text-[#1C2329]">${item.title}</h4>
-                <p class="text-xs text-[#536471] leading-relaxed">${item.caption || '連結已收藏，點「現在分析」拆解出詳細景點攻略。'}</p>
+                <p class="text-xs text-[#536471]">點擊「現在分析攻略」讓 AI 從這支影片萃取出景點與攻略小卡。</p>
               </div>
               <div class="pt-2 border-t border-[#EEF2F6] flex items-center justify-between">
                 <button data-analyze-pending="${item.id}" class="px-3.5 py-1.5 rounded-xl bg-[#1E4235] hover:bg-[#153026] text-white text-xs font-semibold cursor-pointer">🎞️ 現在分析攻略</button>
@@ -992,27 +1022,31 @@
             const matchingDays = state.days.map((d, i) => ({ d, i })).filter(x => x.d.city === city);
             const quickChips = matchingDays.map(x => `<button data-quick-chip="${item.id}:${x.d.id}" class="px-2 py-1 rounded-lg bg-[#F8FAFC] hover:bg-[#1E4235] hover:text-white border border-[#DCE2E8] text-[11px] font-semibold transition cursor-pointer">+ D${x.i + 1}</button>`).join('');
             const tipsHtml = Array.isArray(item.tips) && item.tips.length > 0
-              ? `<div class="mt-2 rounded-xl bg-[#F4F7F5] border border-[#DDE7E0] p-2.5 space-y-1">
-                   <div class="text-[11px] font-bold text-[#1E4235]">📝 Reels 重點攻略</div>
-                   <ul class="space-y-1 text-[11px] text-[#35433C] list-disc list-inside leading-relaxed">
+              ? `<div class="mt-2.5 rounded-xl bg-[#F4F7F5] border border-[#DDE7E0] p-3 space-y-1.5">
+                   <div class="text-xs font-bold text-[#1E4235]">📝 Reels 重點攻略</div>
+                   <ul class="space-y-1 text-xs text-[#2E3B34] list-disc list-inside leading-relaxed">
                      ${item.tips.map(t => `<li>${t}</li>`).join('')}
                    </ul>
                  </div>`
               : '';
 
             card.innerHTML = `
-              <div class="space-y-1.5">
-                <div class="flex items-center justify-between gap-2 text-[11px]">
+              <div class="space-y-2">
+                <div class="flex items-center justify-between gap-2 text-xs">
                   <div class="flex items-center gap-1.5 flex-wrap">
-                    <span class="px-2 py-0.5 rounded-md font-semibold ${isSched ? 'bg-[#EEF4F0] text-[#1E4235]' : 'bg-[#F5F1E8] text-[#8B6F2E]'}">${isSched ? `已排 Day ${item.dayIndex + 1}` : '想去'}</span>
-                    <span class="px-2 py-0.5 rounded-md bg-slate-100 text-[#4A5560]">📍 ${item.area}</span>
-                    <span class="text-[#606B75]">⏱ ${item.duration}h · ${item.bestTime}</span>
+                    <span class="px-2.5 py-0.5 rounded-md font-semibold ${isSched ? 'bg-[#EEF4F0] text-[#1E4235]' : 'bg-[#F5F1E8] text-[#8B6F2E]'}">${isSched ? `已排 Day ${item.dayIndex + 1}` : '想去'}</span>
+                    <span class="px-2.5 py-0.5 rounded-md bg-slate-100 font-medium text-[#334155]">📍 ${item.area}</span>
+                    <span class="text-[#536471]">⏱ ${item.duration}h · ${item.bestTime}</span>
                   </div>
-                  <button data-delete-spot="${item.id}" class="text-[#9AA3AC] hover:text-[#A94429] text-base leading-none px-1 cursor-pointer" title="刪除小卡">&times;</button>
+                  <button data-delete-spot="${item.id}" class="text-[#9AA3AC] hover:text-[#A94429] text-lg leading-none px-1 cursor-pointer" title="刪除小卡">&times;</button>
                 </div>
-                <h4 class="text-sm font-bold text-[#1C2329]">${item.title}</h4>
-                ${item.openHours ? `<div class="text-[11px] text-[#536471]">🕒 營業：${item.openHours}</div>` : ''}
-                ${item.transitTip ? `<div class="text-[11px] text-[#536471]">🚇 交通：${item.transitTip}</div>` : ''}
+                <h4 class="text-base font-bold text-[#1C2329] leading-snug">${item.title}</h4>
+                ${item.note ? `<p class="text-xs text-[#334155] leading-relaxed">${item.note}</p>` : ''}
+                <div class="space-y-1 text-xs text-[#475569]">
+                  ${item.address ? `<div>🗺️ <span class="font-medium text-[#1C2329]">地址：</span>${item.address}</div>` : ''}
+                  ${item.openHours ? `<div>🕒 <span class="font-medium text-[#1C2329]">營業：</span>${item.openHours}</div>` : ''}
+                  ${item.transitTip ? `<div>🚇 <span class="font-medium text-[#1C2329]">交通：</span>${item.transitTip}</div>` : ''}
+                </div>
                 ${tipsHtml}
               </div>
               <div class="pt-2.5 border-t border-[#EEF2F6] flex items-center justify-between gap-2 flex-wrap">
@@ -1132,18 +1166,20 @@
                     <span class="px-2 py-0.5 rounded bg-[#1E4235] text-white text-[11px] font-mono font-semibold">${entry.startStr}–${entry.endStr}</span>
                     <span class="text-[11px] font-semibold text-[#606B75]">📍 ${sp.area}</span>
                   </div>
-                  <div class="text-sm font-bold text-[#1C2329] mt-1">${sIdx + 1}. ${sp.title}</div>
+                  <div class="text-base font-bold text-[#1C2329] mt-1">${sIdx + 1}. ${sp.title}</div>
                 </div>
                 <div class="flex items-center gap-1 shrink-0">
-                  <button data-move-up="${day.id}:${sp.id}" class="px-1.5 py-0.5 rounded border border-[#DCE2E8] bg-white text-[11px] cursor-pointer">↑</button>
-                  <button data-move-down="${day.id}:${sp.id}" class="px-1.5 py-0.5 rounded border border-[#DCE2E8] bg-white text-[11px] cursor-pointer">↓</button>
-                  <button data-unassign="${sp.id}" class="px-2 py-0.5 rounded border border-[#DCE2E8] bg-white text-[11px] text-[#606B75] hover:text-[#1E4235] cursor-pointer">移回</button>
-                  <button data-delete-spot="${sp.id}" class="text-[#9AA3AC] hover:text-[#A94429] text-base leading-none px-1 cursor-pointer" title="刪除小卡">&times;</button>
+                  <button data-move-up="${day.id}:${sp.id}" class="px-1.5 py-0.5 rounded border border-[#DCE2E8] bg-white text-xs cursor-pointer">↑</button>
+                  <button data-move-down="${day.id}:${sp.id}" class="px-1.5 py-0.5 rounded border border-[#DCE2E8] bg-white text-xs cursor-pointer">↓</button>
+                  <button data-unassign="${sp.id}" class="px-2 py-0.5 rounded border border-[#DCE2E8] bg-white text-xs text-[#606B75] hover:text-[#1E4235] cursor-pointer">移回</button>
+                  <button data-delete-spot="${sp.id}" class="text-[#9AA3AC] hover:text-[#A94429] text-lg leading-none px-1 cursor-pointer" title="刪除小卡">&times;</button>
                 </div>
               </div>
-              ${sp.openHours ? `<div class="text-[11px] text-[#536471]">🕒 ${sp.openHours}</div>` : ''}
-              ${sp.transitTip ? `<div class="text-[11px] text-[#536471]">🚇 ${sp.transitTip}</div>` : ''}
-              ${sp.tips && sp.tips.length > 0 ? `<ul class="text-[11px] text-[#35433C] bg-[#EEF4F0] rounded-lg p-2 space-y-0.5 list-disc list-inside">${sp.tips.map(t => `<li>${t}</li>`).join('')}</ul>` : ''}
+              ${sp.note ? `<p class="text-xs text-[#334155]">${sp.note}</p>` : ''}
+              ${sp.address ? `<div class="text-xs text-[#475569]">🗺️ ${sp.address}</div>` : ''}
+              ${sp.openHours ? `<div class="text-xs text-[#475569]">🕒 ${sp.openHours}</div>` : ''}
+              ${sp.transitTip ? `<div class="text-xs text-[#475569]">🚇 ${sp.transitTip}</div>` : ''}
+              ${sp.tips && sp.tips.length > 0 ? `<ul class="text-xs text-[#2E3B34] bg-[#EEF4F0] rounded-lg p-2.5 space-y-1 list-disc list-inside">${sp.tips.map(t => `<li>${t}</li>`).join('')}</ul>` : ''}
             `;
             dropBody.appendChild(itemEl);
           });
