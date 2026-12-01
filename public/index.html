@@ -525,6 +525,32 @@
 
       function saveState() {
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        if (window.location.protocol.startsWith('http')) {
+          fetch('/api/state', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ items: state.items, days: state.days })
+          }).catch(() => {});
+        }
+      }
+
+      async function syncFromServer() {
+        if (!window.location.protocol.startsWith('http')) return;
+        try {
+          const res = await fetch('/api/state');
+          if (!res.ok) return;
+          const data = await res.json();
+          if (Array.isArray(data.items) && data.items.length > 0) {
+            const existingIds = new Set(state.items.map(i => i.id));
+            const newOnes = data.items.filter(i => !existingIds.has(i.id));
+            if (newOnes.length > 0) {
+              state.items.unshift(...newOnes);
+              saveState();
+              renderAll();
+              showToast('收到 ' + newOnes.length + ' 張來自 IG 小飛機的新景點小卡！');
+            }
+          }
+        } catch (e) {}
       }
 
       function uid(prefix) {
@@ -1177,6 +1203,8 @@
       initMap();
       renderAll();
       switchTab(state.activeTab || 'inbox');
+      syncFromServer();
+      setInterval(syncFromServer, 8000);
     })();
   </script>
 </body>
