@@ -5,7 +5,7 @@ const ai = process.env.GEMINI_API_KEY
   : null;
 
 /**
- * Analyze an Instagram Reel (caption, title, or downloaded video buffer)
+ * Analyze an Instagram Reel (caption, title, or URL)
  * and extract structured travel spot cards.
  */
 async function analyzeReelToSpots({ url, title = '', senderId = '' }) {
@@ -33,8 +33,9 @@ async function analyzeReelToSpots({ url, title = '', senderId = '' }) {
 僅回傳合法 JSON 陣列，不要加任何 Markdown 標記。
   `.trim();
 
+  const modelName = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
   const response = await ai.models.generateContent({
-    model: 'gemini-2.5-flash',
+    model: modelName,
     contents: prompt,
     config: {
       responseMimeType: 'application/json'
