@@ -81,7 +81,7 @@
             ❄️ 飄雪：開
           </button>
           <button id="toggleMusicBtn" class="px-2.5 py-1.5 rounded-xl bg-[#22262E] hover:bg-[#2E333E] border border-[#3E4451] text-xs font-semibold text-[#E8D5A7] transition cursor-pointer">
-            🎵 背景音樂：關
+            🎵 音樂盒
           </button>
           <button id="resetDemoBtn" class="px-2.5 py-1.5 rounded-xl bg-transparent hover:bg-[#22262E] border border-[#3E4451] text-xs font-medium text-[#9CA3AF] hover:text-white transition cursor-pointer">
             重置
@@ -362,6 +362,37 @@
     </div>
   </div>
 
+    <!-- Floating Custom Audio File Background Music Box -->
+  <div id="musicBoxWidget" class="fixed bottom-4 left-4 z-40 w-72 rounded-2xl bg-[#16181C]/95 backdrop-blur-md border border-[#B6924E]/50 text-white shadow-2xl overflow-hidden transition-all">
+    <div class="px-3.5 py-2.5 flex items-center justify-between border-b border-[#2E333D]">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="text-[#C8A662] text-sm">🎵</span>
+        <div class="min-w-0">
+          <div class="text-[11px] font-bold text-[#F8F5EC] truncate" id="musicTrackTitle">自訂背景音樂盒</div>
+          <div class="text-[10px] text-[#9CA3AF]" id="musicTrackSub">請選取音檔或放進 music/ 資料夾</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-1">
+        <button id="prevTrackBtn" class="px-1.5 py-1 rounded-lg bg-[#22262E] hover:bg-[#323743] text-[11px] cursor-pointer" title="上一首">⏮</button>
+        <button id="playPauseTrackBtn" class="px-2 py-1 rounded-lg bg-gradient-to-r from-[#C8A662] to-[#A4813E] text-[#14161A] text-[11px] font-bold cursor-pointer" title="播放/暫停">▶</button>
+        <button id="nextTrackBtn" class="px-1.5 py-1 rounded-lg bg-[#22262E] hover:bg-[#323743] text-[11px] cursor-pointer" title="下一首">⏭</button>
+        <button id="minimizeMusicBtn" class="px-1.5 py-1 rounded-lg text-[#9CA3AF] hover:text-white text-xs cursor-pointer" title="收合/展開">▾</button>
+      </div>
+    </div>
+    <div id="musicPlayerBody" class="p-3 space-y-2.5">
+      <audio id="bgAudioPlayer" class="hidden"></audio>
+      <div id="trackPillsContainer" class="flex flex-wrap gap-1.5 text-[10px]"></div>
+      <div class="flex items-center gap-2">
+        <span class="text-[11px]">🔊</span>
+        <input id="musicVolumeSlider" type="range" min="0" max="100" value="75" class="flex-1 accent-[#C8A662] h-1.5 cursor-pointer" />
+      </div>
+      <label class="block w-full text-center py-1.5 rounded-xl bg-[#22262E] hover:bg-[#323743] border border-[#3E4451] text-[11px] font-semibold text-[#E8D5A7] cursor-pointer transition">
+        ＋ 選擇自己的音檔（可多選 MP3/M4A）
+        <input id="customAudioInput" type="file" accept="audio/*" multiple class="hidden" />
+      </label>
+    </div>
+  </div>
+
   <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <script>
@@ -413,52 +444,99 @@
         tick();
       }
 
-      // ==================== 2. WINTER BACKGROUND MUSIC (Web Audio API) ====================
-      let audioCtx = null;
-      let musicPlaying = false;
-      let musicTimer = null;
+      // ==================== 2. CUSTOM AUDIO FILE BACKGROUND MUSIC BOX ====================
+      let audioPlaylist = [
+        { name: '水平線.mp3', url: './music/song1.mp3', isServerDefault: true },
+        { name: 'Pretender.mp3', url: './music/song2.mp3', isServerDefault: true },
+        { name: 'ドライフラワー.mp3', url: './music/song3.mp3', isServerDefault: true }
+      ];
+      let currentTrackIdx = 0;
+      let isMusicPlaying = false;
+      let musicBodyMinimized = false;
 
-      function playWinterNote(freq, duration) {
-        if (!audioCtx || !musicPlaying) return;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-        gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.055, audioCtx.currentTime + 0.08);
-        gain.gain.exponentialRampToValueAtTime(0.0008, audioCtx.currentTime + duration);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + duration);
+      function getAudioEl() {
+        return document.getElementById('bgAudioPlayer');
+      }
+
+      function updateMusicBoxUI() {
+        const tr = audioPlaylist[currentTrackIdx];
+        document.getElementById('musicTrackTitle').textContent = tr ? tr.name : '尚未載入音檔';
+        document.getElementById('musicTrackSub').textContent = isMusicPlaying ? '背景輪播中...' : '已暫停（點 ▶ 或先選取音檔）';
+        document.getElementById('playPauseTrackBtn').textContent = isMusicPlaying ? '⏸' : '▶';
+
+        const container = document.getElementById('trackPillsContainer');
+        container.innerHTML = '';
+        audioPlaylist.forEach((track, idx) => {
+          const btn = document.createElement('button');
+          btn.className = idx === currentTrackIdx
+            ? 'px-2 py-1 rounded-lg bg-[#C8A662] text-[#14161A] font-bold truncate max-w-[110px] cursor-pointer'
+            : 'px-2 py-1 rounded-lg bg-[#22262E] text-[#CBD5E1] hover:bg-[#323743] font-semibold truncate max-w-[110px] cursor-pointer';
+          btn.textContent = track.name.replace(/\.[^.]+$/, '');
+          btn.addEventListener('click', () => playTrackAt(idx));
+          container.appendChild(btn);
+        });
+      }
+
+      function playTrackAt(idx) {
+        if (audioPlaylist.length === 0) return;
+        currentTrackIdx = (idx + audioPlaylist.length) % audioPlaylist.length;
+        const audio = getAudioEl();
+        const tr = audioPlaylist[currentTrackIdx];
+        audio.src = tr.url;
+        audio.play().then(() => {
+          isMusicPlaying = true;
+          updateMusicBoxUI();
+        }).catch(() => {
+          isMusicPlaying = false;
+          updateMusicBoxUI();
+          showToast('找不到伺服器音檔，請點下方「＋ 選擇自己的音檔」匯入 MP3/M4A！');
+        });
+      }
+
+      function startCurrentTrack() {
+        const audio = getAudioEl();
+        if (!audio.src && audioPlaylist[currentTrackIdx]) {
+          audio.src = audioPlaylist[currentTrackIdx].url;
+        }
+        audio.play().then(() => {
+          isMusicPlaying = true;
+          updateMusicBoxUI();
+        }).catch(() => {
+          isMusicPlaying = false;
+          updateMusicBoxUI();
+          showToast('請先點下方「＋ 選擇自己的音檔」匯入你的音樂檔！');
+        });
+      }
+
+      function stopMusic() {
+        getAudioEl().pause();
+        isMusicPlaying = false;
+        updateMusicBoxUI();
+      }
+
+      function initYouTubeMusicBox() {
+        const audio = getAudioEl();
+        audio.volume = 0.75;
+        audio.addEventListener('ended', () => {
+          playTrackAt(currentTrackIdx + 1);
+        });
+        document.getElementById('customAudioInput').addEventListener('change', (e) => {
+          const files = Array.from(e.target.files || []);
+          if (files.length === 0) return;
+          audioPlaylist = files.map(f => ({
+            name: f.name,
+            url: URL.createObjectURL(f),
+            isServerDefault: false
+          }));
+          currentTrackIdx = 0;
+          playTrackAt(0);
+          showToast(`🎵 已匯入 ${files.length} 首自訂音樂並開始輪播！`);
+        });
+        updateMusicBoxUI();
       }
 
       function toggleMusic() {
-        const btn = document.getElementById('toggleMusicBtn');
-        if (!musicPlaying) {
-          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-          if (!AudioContextClass) { showToast('瀏覽器不支援音訊播放'); return; }
-          if (!audioCtx) audioCtx = new AudioContextClass();
-          if (audioCtx.state === 'suspended') audioCtx.resume();
-          musicPlaying = true;
-          btn.textContent = '🎵 背景音樂：播';
-          btn.classList.add('bg-[#1E4235]', 'text-white');
-
-          // Gentle Japanese winter pentatonic music-box melody
-          const notes = [523.25, 659.25, 783.99, 659.25, 587.33, 440.00, 523.25, 392.00, 523.25, 659.25, 880.00, 783.99];
-          let step = 0;
-          playWinterNote(notes[0], 1.6);
-          musicTimer = setInterval(() => {
-            step = (step + 1) % notes.length;
-            playWinterNote(notes[step], 1.5);
-          }, 950);
-          showToast('🎵 已開啟冬日輕音樂');
-        } else {
-          musicPlaying = false;
-          if (musicTimer) clearInterval(musicTimer);
-          btn.textContent = '🎵 背景音樂：關';
-          btn.classList.remove('bg-[#1E4235]', 'text-white');
-        }
+        document.getElementById('musicBoxWidget').classList.toggle('hidden');
       }
 
       // ==================== 3. 12-DAY JAPAN DATA & RICH REELS GUIDES ====================
@@ -1406,6 +1484,27 @@
         document.getElementById('toggleSnowBtn').textContent = snowEnabled ? '❄️ 飄雪：開' : '❄️ 飄雪：關';
       });
       document.getElementById('toggleMusicBtn').addEventListener('click', toggleMusic);
+      document.getElementById('prevTrackBtn').addEventListener('click', () => playTrackAt(currentTrackIdx - 1));
+      document.getElementById('nextTrackBtn').addEventListener('click', () => playTrackAt(currentTrackIdx + 1));
+      document.getElementById('musicVolumeSlider').addEventListener('input', (e) => {
+        const vol = parseInt(e.target.value, 10);
+        getAudioEl().volume = vol / 100;
+      });
+      document.getElementById('playPauseTrackBtn').addEventListener('click', () => {
+        if (isMusicPlaying) stopMusic();
+        else startCurrentTrack();
+      });
+      document.getElementById('minimizeMusicBtn').addEventListener('click', () => {
+        musicBodyMinimized = !musicBodyMinimized;
+        const body = document.getElementById('musicPlayerBody');
+        body.style.height = musicBodyMinimized ? '0px' : 'auto';
+        body.style.padding = musicBodyMinimized ? '0px' : '';
+        body.style.overflow = musicBodyMinimized ? 'hidden' : '';
+        document.getElementById('minimizeMusicBtn').textContent = musicBodyMinimized ? '▴' : '▾';
+      });
+      document.querySelectorAll('[data-pick-track]').forEach(btn => {
+        btn.addEventListener('click', () => playTrackAt(parseInt(btn.dataset.pickTrack, 10)));
+      });
 
       document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
       document.getElementById('goToIgSetupLink').addEventListener('click', () => switchTab('igsetup'));
@@ -1649,6 +1748,7 @@
       });
 
       initSnow();
+      initYouTubeMusicBox();
       initMap();
       renderAll();
       switchTab(state.activeTab || 'inbox');
